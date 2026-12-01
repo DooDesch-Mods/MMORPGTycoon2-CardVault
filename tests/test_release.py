@@ -43,7 +43,8 @@ class ReleaseTests(unittest.TestCase):
 
     def test_changelog_has_exact_release(self):
         version=json.loads((ROOT/'mod.json').read_text())['version']
-        self.assertIn('### Added',section((ROOT/'CHANGELOG.md').read_text(),'cardvault',version))
+        notes=section((ROOT/'CHANGELOG.md').read_text(encoding='utf-8'),'cardvault',version)
+        self.assertRegex(notes,r'^### (Added|Changed|Fixed|Removed)$|\n### (Added|Changed|Fixed|Removed)\n')
 
     def test_checksum_must_be_unambiguous(self):
         line='a'*64+'  mod.zip\n'

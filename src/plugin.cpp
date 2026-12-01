@@ -129,7 +129,10 @@ void run_worker(){
   try{
     game::initialize();
     auto stored=load_connection(data_root);
-    if(stored.is_object()&&stored.value("origin",std::string())==CARDVAULT_ORIGIN){
+    // 0.1.0 saved connections under the former Vercel origin. Both origins share one account database,
+    // so those tokens stay valid on the current origin.
+    const auto saved_origin=stored.is_object()?stored.value("origin",std::string()):std::string();
+    if(saved_origin==CARDVAULT_ORIGIN||saved_origin=="https://mmorpgtycoon2cardvault.vercel.app"){
       token=stored.value("token",std::string());
       if(!token.empty()){
         auto me=http("GET","/api/mod/v1/me",token).json();
@@ -430,7 +433,7 @@ void MT2FW_CALL render(void*,const char*,size_t){
 }
 }
 }
-extern "C" MT2FW_EXPORT int MT2FW_CALL MT2FW_PluginQuery(MT2FW_PluginInfo* info){if(!info||info->size<sizeof(*info)||info->abi_version!=MT2FW_ABI_VERSION)return 0;info->id="doodesch.cardvault";info->version="0.1.0";return 1;}
+extern "C" MT2FW_EXPORT int MT2FW_CALL MT2FW_PluginQuery(MT2FW_PluginInfo* info){if(!info||info->size<sizeof(*info)||info->abi_version!=MT2FW_ABI_VERSION)return 0;info->id="doodesch.cardvault";info->version="0.1.1";return 1;}
 extern "C" MT2FW_EXPORT int MT2FW_CALL MT2FW_PluginLoad(const MT2FW_Host* api){
   using namespace vault;
   if(!api||api->size<sizeof(*api)||api->abi_version!=MT2FW_ABI_VERSION)return 0;
