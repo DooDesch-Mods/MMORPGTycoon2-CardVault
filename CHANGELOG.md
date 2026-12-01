@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1
+
+### Changed
+
+- Card Vault moved to [mt2cv.doomods.com](https://mt2cv.doomods.com). The mod now connects there directly.
+
+### Fixed
+
+- Connections made with 0.1.0 keep working after the update.
+
 ## 0.1.0
 
 ### Added

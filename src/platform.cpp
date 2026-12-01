@@ -38,7 +38,7 @@ HttpResponse http(const std::string& method,const std::string& path,const std::s
   checked(WinHttpCrackUrl(origin.c_str(),DWORD(origin.size()),0,&parts),"Read service URL");
   require(parts.nScheme==INTERNET_SCHEME_HTTPS&&parts.dwUserNameLength==0&&parts.dwPasswordLength==0,"Card Vault requires HTTPS without URL credentials");
   std::wstring hostname(parts.lpszHostName,parts.dwHostNameLength);
-  Internet session{WinHttpOpen(L"MT2CardVault/0.1.0",WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,nullptr,nullptr,0)};require(session.value,"HTTP session failed");
+  Internet session{WinHttpOpen(L"MT2CardVault/0.1.1",WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,nullptr,nullptr,0)};require(session.value,"HTTP session failed");
   checked(WinHttpSetTimeouts(session,5000,5000,10000,15000),"Set network timeout");
   Internet connection{WinHttpConnect(session,hostname.c_str(),parts.nPort,0)};require(connection.value,"HTTP connection failed");
   auto verb=wide(method),url=wide(path);Internet request{WinHttpOpenRequest(connection,verb.c_str(),url.c_str(),nullptr,WINHTTP_NO_REFERER,WINHTTP_DEFAULT_ACCEPT_TYPES,WINHTTP_FLAG_SECURE)};require(request.value,"HTTP request failed");

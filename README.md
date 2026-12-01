@@ -2,11 +2,11 @@
 
 > 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/cardvault](https://support.doodesch.de/cardvault).
 
-Find your next character without leaving the game. Browse community cards, add them to your character library and share your own creations on [Card Vault](https://mmorpgtycoon2cardvault.vercel.app).
+Find your next character without leaving the game. Browse community cards, add them to your character library and share your own creations on [Card Vault](https://mt2cv.doomods.com).
 
 ![Browse community character cards in the game](assets/community.png)
 
-**[Download](https://github.com/DooDesch-Mods/MMORPGTycoon2-CardVault/releases)** | **[Card Vault website](https://mmorpgtycoon2cardvault.vercel.app)** | **[Changelog](CHANGELOG.md)**
+**[Download](https://github.com/DooDesch-Mods/MMORPGTycoon2-CardVault/releases)** | **[Card Vault website](https://mt2cv.doomods.com)** | **[Changelog](CHANGELOG.md)**
 
 ## Requirements
 
