@@ -26,7 +26,12 @@ void save_connection(const fs::path& root,const Json& value);
 Json load_connection(const fs::path& root);
 void open_browser(const std::string& url);
 namespace game {
-void initialize();
+// Positions in the game's own sound event list.
+enum class Sound:int{Confirm=9,Unlock=14,Notification=16,Select=21,Hover=24,Warning=26};
+// False on a game version without known addresses: cards can be browsed and saved, exports and the live library refresh are off.
+bool initialize();
+bool native();
+void play(Sound sound);
 fs::path card_directory(const fs::path& profile);
 std::string selected_character();
 fs::path export_selected(const fs::path& profile);

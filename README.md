@@ -10,8 +10,8 @@ Find your next character without leaving the game. Browse community cards, add t
 
 ## Requirements
 
-- Windows x64 and the supported Steam build of MMORPG Tycoon 2.
-- [MT2 Mod Framework 0.1.4 or newer](https://www.nexusmods.com/mmorpgtycoon2/mods/25).
+- Windows x64 and MMORPG Tycoon 2 game build 26719430 on Steam.
+- [MT2 Mod Framework 0.6.6 or newer](https://www.nexusmods.com/mmorpgtycoon2/mods/25).
 - An internet connection and a Discord account to connect Card Vault.
 - A game window of at least 1280 x 768 for the Card Vault interface.
 
@@ -32,6 +32,8 @@ For manual installation, extract the ZIP's `doodesch.cardvault` folder into `<pr
 
 Search by name or filter by **Class**, **Monster** or **Boss**. Select a card to see its artwork, then choose **Import card**. It appears in the game's **Prefabs** list with a readable filename. Importing a card adds a prefab; it does not replace a character already in your world. Use the game's own prefab controls to apply it.
 
+Cannot decide? **Surprise me** spins through the list and picks a card for you.
+
 While your game is connected and running, card pages on the website also show **Import in game**. The page confirms the import after the game has received the card and refreshed its library. If you have multiple connected games, select the intended connection first.
 
 ## Share your own character
@@ -44,12 +46,17 @@ Publishing makes the card public under your Card Vault account. You can manage i
 
 ![Preview a local export before publishing](assets/exports.png)
 
+## Animations and sounds
+
+Cards sweep in with a frame in the color of their type: blue for classes, red for monsters, gold for bosses. Sounds come from the game and follow its volume. Switch either off under **Mods...** > **MT2 Card Vault** > **Settings**.
+
 ## Connection and troubleshooting
 
 The game receives a revocable Card Vault connection, valid for 14 days. Discord sign-in stays in your browser. The connection token is encrypted with Windows DPAPI in the mod's profile data. Choose **Disconnect** to revoke it.
 
-- **No Open Card Vault button:** update the framework to 0.1.4 or newer, confirm the mod is enabled and restart the game.
-- **Unsupported game executable:** use the supported Steam build. Do not bypass the version check.
+- **No Open Card Vault button:** update the framework to 0.6.6 or newer, confirm the mod is enabled and restart the game.
+- **Unsupported game executable:** update Card Vault to 0.2.0 or newer.
+- **Card Vault does not know this game version yet:** the game was updated. Browsing and importing work; restart the game to see imported cards. Exports need a Card Vault update.
 - **No Import in game button on the website:** open the mod and connect the game with the same account. The button disappears when the game is offline.
 - **Export unavailable:** open a character's actual in-game card first, then try the export again.
 - **Import result unknown:** check the Prefabs list before sending the card again. An unconfirmed transfer is not repeated automatically.
