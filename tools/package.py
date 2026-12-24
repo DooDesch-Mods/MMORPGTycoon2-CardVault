@@ -9,7 +9,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ['MT2CardVault.dll', 'mod.json', 'README.md', 'CHANGELOG.md', 'LICENSE',
-         'THIRD_PARTY_NOTICES.md', 'third_party/nlohmann-LICENSE.MIT']
+         'THIRD_PARTY_NOTICES.md', 'third_party/nlohmann-LICENSE.MIT',
+         *sorted(p.relative_to(ROOT).as_posix() for p in (ROOT/'assets/fx').glob('*.png'))]
 
 
 def package(build, output, checker=None):

@@ -1,5 +1,6 @@
 #include "vault.h"
 #include "card_names.h"
+#include "effects.h"
 #include "mt2fw/plugin.h"
 #include <atomic>
 #include <condition_variable>
@@ -8,6 +9,8 @@
 #include <mutex>
 #include <thread>
 #include <chrono>
+#include <random>
+#include <set>
 
 namespace vault {
 namespace {
@@ -30,6 +33,7 @@ struct State{
   std::string type,tab="community",query,selected_id,selected_path,image_id,image_path,imported_id;
   int local_offset=0;
   std::string web_import,game_id;
+  uint64_t imports=0,publishes=0; // confirmed results; the window celebrates each once
   Json known_cards=Json::object();
 };
 State state;
@@ -127,7 +131,7 @@ void run_worker(){
   auto poll_at=Clock::time_point::max();
   auto game_poll_at=Clock::time_point::max();
   try{
-    game::initialize();
+    if(!game::initialize()){std::lock_guard lock(gate);errors.push_back({{"level","warn"},{"message","Card Vault does not know this game version. Browsing and importing work; exports, sounds and the live library refresh are off."}});}
     auto stored=load_connection(data_root);
     // 0.1.0 saved connections under the former Vercel origin. Both origins share one account database,
     // so those tokens stay valid on the current origin.
@@ -246,7 +250,7 @@ void run_worker(){
         if(job.args.at("sha256")!=digest)throw std::runtime_error("The card changed after preview. Preview it again before uploading.");
         auto result=http("POST","/api/mod/v1/uploads",token,bytes,true,digest).json();
         status(result.value("already_exists",false)?"This card is already in Card Vault.":"Card published in Card Vault.");
-        std::lock_guard lock(gate);state.preview=Json();
+        std::lock_guard lock(gate);state.preview=Json();if(!result.value("already_exists",false))++state.publishes;
       }else if(job.kind=="open")open_browser(std::string(CARDVAULT_ORIGIN)+"/cards/"+job.args.at("slug").get<std::string>());
       else throw std::runtime_error("Unknown Card Vault job");
       if(job.kind!="game_poll"){std::lock_guard lock(gate);state.busy=!jobs.empty()||state.refresh||state.export_requested;}
@@ -294,8 +298,9 @@ void MT2FW_CALL update(void*,const char*,size_t){
     if(snapshot.refresh){
       {std::lock_guard lock(gate);state.refresh=false;state.names_refresh=false;}
       try{
-        game::refresh_library();status(snapshot.names_refresh?"Card names updated in the game library.":"Imported into your character library.");
-        std::lock_guard lock(gate);state.web_import.clear();if(!snapshot.web_import.empty()){jobs.push_back({"ack",{{"id",snapshot.web_import},{"status","confirmed"},{"message","Added to your game's character library."}}});wake.notify_one();}state.busy=!jobs.empty();
+        if(game::native()){game::refresh_library();status(snapshot.names_refresh?"Card names updated in the game library.":"Imported into your character library.");}
+        else status("Card saved. Restart the game to see it in the Prefabs list.");
+        std::lock_guard lock(gate);if(!snapshot.names_refresh)++state.imports;state.web_import.clear();if(!snapshot.web_import.empty()){jobs.push_back({"ack",{{"id",snapshot.web_import},{"status","confirmed"},{"message","Added to your game's character library."}}});wake.notify_one();}state.busy=!jobs.empty();
       }catch(const std::exception& error){
         if(!snapshot.web_import.empty()){std::lock_guard lock(gate);state.web_import.clear();jobs.push_back({"ack",{{"id",snapshot.web_import},{"status","unknown"},{"message",std::string(error.what()).substr(0,200)}}});wake.notify_one();}throw;
       }
@@ -311,6 +316,43 @@ void MT2FW_CALL input(void*,const char* bytes,size_t length){
   try{auto event=Json::parse(bytes,bytes+length);if(event.value("name",std::string())=="toggle")window=!window;}
   catch(const std::exception& error){failure(std::string("Input event: ")+error.what());}
 }
+// Window effects. Only the render callback touches this state.
+constexpr size_t preview_limit=80; // The framework loads 128 different images per session for all mods together.
+struct Effects{
+  bool primed=false,sound_failed=false;
+  Clock::time_point started=Clock::now(),revealed{},listed{},typed{},celebrated{},rolled{};
+  uint64_t imports=0,publishes=0;
+  std::string image,list,code,error;
+  bool connected=false,rolling=false;
+  int hop=-1;
+  fx::Roll roll;
+  std::set<std::string> shown;
+  std::mt19937 dice{std::random_device{}()};
+};
+Effects effects;
+double since(Clock::time_point start){return std::chrono::duration<double>(Clock::now()-start).count();}
+void sound(game::Sound id,bool enabled){
+  if(!enabled||effects.sound_failed||!game::native())return;
+  try{game::play(id);}
+  catch(const std::exception& error){effects.sound_failed=true;request("log",{{"level","warn"},{"message",std::string("Card Vault sounds are off for this session: ")+error.what()}});}
+}
+// Compares the new state with the last frame and starts the matching effects.
+void observe(const State& now,bool sounds){
+  std::string list=now.tab;
+  for(auto& card:now.tab=="community"?now.remote:now.local)list+="|"+card.value(now.tab=="community"?"id":"path",std::string());
+  if(now.tab=="local")list+="#"+std::to_string(now.local_offset);
+  const auto at=Clock::now();
+  if(list!=effects.list){effects.list=list;effects.listed=at;effects.rolling=false;}
+  if(now.image_id!=effects.image){effects.image=now.image_id;if(!now.image_id.empty()){effects.revealed=at;if(effects.primed)sound(game::Sound::Select,sounds);}}
+  if(now.code!=effects.code){effects.code=now.code;effects.typed=at;if(!now.code.empty())sound(game::Sound::Notification,sounds);}
+  if(now.connected!=effects.connected){effects.connected=now.connected;if(now.connected&&effects.primed)sound(game::Sound::Confirm,sounds);}
+  if(now.error!=effects.error){effects.error=now.error;if(!now.error.empty())sound(game::Sound::Warning,sounds);}
+  if(now.imports!=effects.imports||now.publishes!=effects.publishes){
+    sound(now.publishes!=effects.publishes?game::Sound::Notification:game::Sound::Unlock,sounds);
+    effects.imports=now.imports;effects.publishes=now.publishes;effects.celebrated=at;
+  }
+  effects.primed=true;
+}
 void MT2FW_CALL render(void*,const char*,size_t){
   try{
     auto launch=request("ui.app",{{"id","main"},{"title","Card Vault"}});
@@ -318,6 +360,8 @@ void MT2FW_CALL render(void*,const char*,size_t){
     if(!window)return;
     State snapshot;{std::lock_guard lock(gate);snapshot=state;}
     bool connected=snapshot.connected, community=snapshot.tab=="community", local=!community;
+    const bool animate=request("config.get",{{"key","effects"}}).get<bool>(), sounds=request("config.get",{{"key","sounds"}}).get<bool>();
+    observe(snapshot,sounds);
     Json widgets=Json::array();
     auto widget=[&](const char* type,const std::string& id,int x,int y,int width,int height,const std::string& text,bool visible=true,int size=16){
       Json item={{"type",type},{"id",id},{"x",x},{"y",y},{"width",width},{"height",height},{"text",text},{"visible",visible},{"size",size}};
@@ -331,6 +375,10 @@ void MT2FW_CALL render(void*,const char*,size_t){
     };
     auto panel=[&](const std::string& id,int x,int y,int width,int height,const char* tone,bool visible=true){
       widget("panel",id,x,y,width,height,"",visible);widgets.back()["tone"]=tone;
+    };
+    auto effect=[&](const std::string& id,int x,int y,int width,int height,const std::string& strip,int frame,bool visible){
+      visible=visible&&animate&&frame>=0;widget("image",id,x,y,width,height,"",visible);
+      widgets.back()["path"]=visible?"assets/fx/"+strip+(strip=="burst"&&frame<10?"0":"")+std::to_string(frame)+".png":std::string();
     };
     // Fixed regions keep selection, preview and its action together across both tabs.
     panel("library_surface",16,72,340,450,"subtle",connected);
@@ -346,7 +394,7 @@ void MT2FW_CALL render(void*,const char*,size_t){
     button("connect",48,304,250,40,snapshot.busy?"Connecting...":"Connect with Discord",!connected&&snapshot.code.empty(),snapshot.busy||!snapshot.ready);
     text("connect_note",48,362,660,48,"Discord sign-in stays in your browser. You can disconnect this game at any time.",!connected&&snapshot.code.empty(),14,"muted");
     text("code_heading",48,292,720,30,"Approve this game in your browser",!connected&&!snapshot.code.empty(),22);
-    text("code",48,334,450,40,snapshot.code,!connected&&!snapshot.code.empty(),28);
+    text("code",48,334,450,40,animate?fx::typed(snapshot.code,since(effects.typed),16):snapshot.code,!connected&&!snapshot.code.empty(),28);
     text("code_help",48,388,700,44,"Check that the website shows this code. Return here after approval.",!connected&&!snapshot.code.empty(),16,"muted");
     button("cancel",48,454,180,34,"Cancel connection",!connected&&!snapshot.code.empty(),snapshot.busy);widgets.back()["style"]="quiet";
     text("search_title",28,86,316,20,"Find a character",connected&&community,15);
@@ -357,12 +405,17 @@ void MT2FW_CALL render(void*,const char*,size_t){
     button("refresh_local",238,86,106,36,"Refresh",connected&&local,snapshot.busy);widgets.back()["style"]="quiet";
     text("export_help",28,134,316,48,"Open a character's card in the game, then export it here.",connected&&local,15,"muted");
     int count=community?int(snapshot.remote.size()):(std::min)(10,(std::max)(0,int(snapshot.local.size())-snapshot.local_offset));
+    const int dropped=animate?fx::cascade(since(effects.listed),0.03,count):count;
+    if(effects.rolling&&!community)effects.rolling=false;
+    const int rolled=effects.rolling?effects.roll.row(since(effects.rolled)):-1;
+    if(effects.rolling){auto hop=effects.roll.hop(since(effects.rolled));if(hop!=effects.hop){effects.hop=hop;sound(game::Sound::Hover,sounds);}}
     for(int i=0;i<10;++i){
       Json card;
       if(connected&&i<count)card=community?snapshot.remote[i]:snapshot.local[size_t(snapshot.local_offset+i)];
       std::string label=card.is_null()?"":field(card,"name");
       bool selected=!card.is_null()&&(community?snapshot.selected_id==field(card,"id"):snapshot.selected_path==field(card,"path"));
-      button("row"+std::to_string(i),28,198+i*28,316,26,label,connected&&i<count,snapshot.busy,selected);widgets.back()["style"]="row";
+      if(effects.rolling)selected=i==rolled;
+      button("row"+std::to_string(i),28,198+i*28,316,26,label,connected&&i<dropped,snapshot.busy||effects.rolling,selected);widgets.back()["style"]="row";
     }
     text("empty",32,218,300,112,snapshot.busy?"Loading cards...":community?"No cards found.\nTry another name or choose All.":"No exports yet.\nOpen a character's card, then choose Export current character.",connected&&count==0,17,"muted");
     button("previous",28,480,80,30,"Previous",connected&&community,snapshot.busy||snapshot.offset==0);widgets.back()["style"]="quiet";
@@ -371,28 +424,51 @@ void MT2FW_CALL render(void*,const char*,size_t){
     button("refresh",272,480,72,30,"Refresh",connected&&community,snapshot.busy);widgets.back()["style"]="quiet";
     button("local_previous",28,480,142,30,"Previous",connected&&local,snapshot.busy||snapshot.local_offset==0);widgets.back()["style"]="quiet";
     button("local_next",202,480,142,30,"Next",connected&&local,snapshot.busy||size_t(snapshot.local_offset+10)>=snapshot.local.size());widgets.back()["style"]="quiet";
-    bool image=connected&&!snapshot.image_id.empty();
-    widget("image","artwork",388,92,220,392,"",image);widgets.back()["path"]=snapshot.image_path;
+    bool image=connected&&!snapshot.image_id.empty(),over_limit=false;
+    if(image&&!effects.shown.contains(snapshot.image_path)){
+      if(effects.shown.size()<preview_limit)effects.shown.insert(snapshot.image_path);else{image=false;over_limit=true;}
+    }
+    const bool loading=connected&&!image&&!over_limit&&snapshot.busy&&(community?!snapshot.selected_id.empty():!snapshot.selected_path.empty());
+    std::string card_type="class";
+    {auto kind=local&&!snapshot.preview.is_null()?field(snapshot.preview,"type"):std::string();
+      if(community)for(auto& card:snapshot.remote)if(field(card,"id")==snapshot.selected_id)kind=field(card,"type");
+      if(kind=="Boss")card_type="boss";else if(kind=="Monster")card_type="monster";}
+    effect("card_glow",380,84,236,408,"glow_"+card_type,fx::breathe(since(effects.revealed),4,3),image);
+    widget("image","artwork",388,92,220,392,"",image);widgets.back()["path"]=image?snapshot.image_path:std::string();
+    effect("card_shine",388,92,220,392,"shine",fx::once(since(effects.revealed),18,8),image);
+    effect("card_loading",467,166,60,60,"spin",fx::loop(since(effects.started),12,8),loading);
     Json selected;
     if(community)for(auto& card:snapshot.remote)if(field(card,"id")==snapshot.selected_id){selected=card;break;}
     bool remote=connected&&community&&!selected.is_null(), preview=connected&&local&&!snapshot.preview.is_null();
-    text("card_name",632,104,248,68,remote?field(selected,"name"):preview?field(snapshot.preview,"name"):"Choose a card",connected,24);
+    text("card_name",632,104,248,68,remote?(animate&&image?fx::typed(field(selected,"name"),since(effects.revealed),45):field(selected,"name")):preview?field(snapshot.preview,"name"):"Choose a card",connected,24);
     text("card_meta",632,184,248,70,remote?field(selected,"type")+"\nby "+field(selected,"author","Unknown creator"):preview?field(snapshot.preview,"type"):community?"Select a character from the list to see its card.":"Select an export to check its card before sharing.",connected,16,"muted");
-    text("preview_empty",400,242,194,100,"Your card preview\nappears here",connected&&!image,18,"muted");
+    text("preview_empty",400,242,194,100,over_limit?"Preview limit reached.\nRestart the game to see more artwork.":loading?"Loading card...":"Your card preview\nappears here",connected&&!image,18,"muted");
     bool imported=remote&&snapshot.imported_id==snapshot.selected_id;
     bool duplicate=preview&&!snapshot.preview.at("duplicate").is_null();
-    button("import",632,288,248,40,imported?"Added to library":"Import card",remote,snapshot.busy||imported);
+    button("import",632,288,248,40,imported?"Added to library":snapshot.busy&&!loading?"Working...":"Import card",remote,snapshot.busy||imported);
     button("website",632,340,248,34,"View on website",remote,snapshot.busy);widgets.back()["style"]="quiet";
     button("upload",632,288,248,40,duplicate?"Already published":"Publish this card",preview,snapshot.busy||duplicate);
-    text("transfer_help",632,398,248,90,remote?"Adds a prefab to your library. Apply it from the game's Prefabs tab.":preview?"This card will be public on Card Vault as "+snapshot.user+".":"",remote||preview,15,"muted");
-    text("status",28,554,860,24,snapshot.error.empty()?snapshot.status:"",true,14,"muted");
-    text("error",28,548,860,34,snapshot.error,!snapshot.error.empty(),14,"error");
+    text("transfer_help",632,390,248,60,remote?"Adds a prefab to your library. Apply it from the game's Prefabs tab.":preview?"This card will be public on Card Vault as "+snapshot.user+".":"",remote||preview,15,"muted");
+    button("surprise",632,456,248,32,effects.rolling?"Picking a card...":"Surprise me",connected&&community&&count>1,snapshot.busy||effects.rolling);widgets.back()["style"]="quiet";
+    text("status",28,554,820,24,snapshot.error.empty()?snapshot.status:"",true,14,"muted");
+    text("error",28,548,820,34,snapshot.error,!snapshot.error.empty(),14,"error");
     text("game_id",632,494,248,20,snapshot.game_id.empty()?"":"Website imports connected",connected,12,"muted");
+    effect("busy",862,548,28,28,"spin",fx::loop(since(effects.started),12,8),snapshot.busy);
+    // Drawn last, on top of the card.
+    effect("burst",372,72,532,450,"burst",effects.celebrated==Clock::time_point{}?-1:fx::once(since(effects.celebrated),20,12),connected);
     auto result=request("ui.native",{{"id","main"},{"open",window},{"width",920},{"height",600},{"widgets",std::move(widgets)}});
     if(!result.value("ready",false))return;
     window=result.value("open",window);
+    auto select=[&](const std::string& card){
+      {std::lock_guard lock(gate);if(state.busy)return;state.selected_id=card;state.image_id.clear();state.image_path.clear();}
+      enqueue("remote_preview",{{"id",card}});
+    };
     if(result.at("values").contains("search")){
       std::lock_guard lock(gate);state.query=result["values"]["search"].get<std::string>();search_at=Clock::now()+std::chrono::milliseconds(350);
+    }
+    if(effects.rolling&&effects.roll.done(since(effects.rolled))){
+      effects.rolling=false;auto slot=size_t(effects.roll.target);
+      if(slot<snapshot.remote.size())select(field(snapshot.remote[slot],"id"));
     }
     for(auto& clicked:result.at("clicked")){
       auto id=clicked.get<std::string>();
@@ -414,8 +490,13 @@ void MT2FW_CALL render(void*,const char*,size_t){
       }else if(id=="export"){
         std::lock_guard lock(gate);if(!state.busy){state.busy=true;state.export_requested=true;state.status="Exporting your character...";}
       }else if(id.starts_with("card:")){
-        auto card=id.substr(5);{std::lock_guard lock(gate);state.selected_id=card;state.image_id.clear();state.image_path.clear();state.status="Loading preview...";}
-        enqueue("remote_preview",{{"id",card}});
+        select(id.substr(5));
+      }else if(id=="surprise"){
+        std::vector<int> rows;for(int i=0;i<count;++i)if(field(snapshot.remote[size_t(i)],"id")!=snapshot.selected_id)rows.push_back(i);
+        if(rows.empty())continue;
+        auto target=rows[std::uniform_int_distribution<size_t>(0,rows.size()-1)(effects.dice)];
+        if(animate){effects.roll=fx::roll(count,target);effects.rolled=Clock::now();effects.hop=-1;effects.rolling=true;}
+        else select(field(snapshot.remote[size_t(target)],"id"));
       }else if(id=="import")enqueue("import",{{"id",snapshot.selected_id}});
       else if(id=="upload")enqueue("upload",snapshot.preview);
       else if(id=="website"){for(auto& card:snapshot.remote)if(field(card,"id")==snapshot.selected_id)enqueue("open",{{"slug",card.at("slug")}});}
@@ -433,7 +514,7 @@ void MT2FW_CALL render(void*,const char*,size_t){
 }
 }
 }
-extern "C" MT2FW_EXPORT int MT2FW_CALL MT2FW_PluginQuery(MT2FW_PluginInfo* info){if(!info||info->size<sizeof(*info)||info->abi_version!=MT2FW_ABI_VERSION)return 0;info->id="doodesch.cardvault";info->version="0.1.1";return 1;}
+extern "C" MT2FW_EXPORT int MT2FW_CALL MT2FW_PluginQuery(MT2FW_PluginInfo* info){if(!info||info->size<sizeof(*info)||info->abi_version!=MT2FW_ABI_VERSION)return 0;info->id="doodesch.cardvault";info->version="0.2.0";return 1;}
 extern "C" MT2FW_EXPORT int MT2FW_CALL MT2FW_PluginLoad(const MT2FW_Host* api){
   using namespace vault;
   if(!api||api->size<sizeof(*api)||api->abi_version!=MT2FW_ABI_VERSION)return 0;
@@ -446,6 +527,8 @@ extern "C" MT2FW_EXPORT int MT2FW_CALL MT2FW_PluginLoad(const MT2FW_Host* api){
     auto known=request("storage.get",{{"scope","profile"},{"key","card_names"},{"default",Json::object()}});
     if(!known.is_object())throw std::runtime_error("Stored Card Vault names are invalid");state.known_cards=std::move(known);
 
+    request("config.define",{{"key","effects"},{"schema",{{"type","boolean"},{"default",true},{"label","Animations"}}}});
+    request("config.define",{{"key","sounds"},{"schema",{{"type","boolean"},{"default",true},{"label","Sounds"}}}});
     update_token=host->subscribe(host->context,"update",update,nullptr);render_token=host->subscribe(host->context,"render",render,nullptr);input_token=host->subscribe(host->context,"input",input,nullptr);
     if(!update_token||!render_token||!input_token)throw std::runtime_error("Card Vault callback registration failed");
     worker=std::thread(run_worker);return 1;

@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0
+
+### Added
+
+- Cards arrive with a light sweep and a glowing frame: blue for classes, red for monsters, gold for bosses.
+- A burst of sparks when a card lands in your library or goes public.
+- **Surprise me** spins through the list and picks a card for you.
+- Sounds from the game for new cards, imports, publishing and errors. They follow the game's volume.
+- Animations and Sounds can be switched off under Mods... > MT2 Card Vault > Settings.
+
+### Changed
+
+- Loading shows a spinner, and new search results drop into the list one after another.
+- After a game update that Card Vault does not know yet, browsing and importing keep working. Only exports, sounds and the live library refresh wait for a mod update.
+
+### Fixed
+
+- Card Vault works with the current game build 26719430 again. 0.1.1 stopped with "Unsupported game executable".
+- Previewing very many cards in one session shows a notice instead of an error.
+
 ## 0.1.1
 
 ### Changed
