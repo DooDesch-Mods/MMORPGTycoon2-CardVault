@@ -2,6 +2,8 @@
 
 ## 0.2.0
 
+Card Vault works with the current game build 26719430 again and now has animations, sounds and a Surprise me button. Needs MT2 Mod Framework 0.6.6 or newer.
+
 ### Added
 
 - Cards arrive with a light sweep and a glowing frame: blue for classes, red for monsters, gold for bosses.

@@ -15,7 +15,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-from release_notes import section, plain, bbcode
+from release_notes import section, plain, bbcode, file_description
 REPOSITORY = 'DooDesch-Mods/MMORPGTycoon2-CardVault'
 API = 'https://api.nexusmods.com/v3'
 
@@ -172,13 +172,14 @@ def prepare(args):
         plan.update({'status': check_destination(target, plan['version']), 'file_id': target['file_id'],
                      'mod_uid': target['mod_uid'], 'nexus_url': f"https://www.nexusmods.com/{target['domain']}/mods/{target['page_id']}"})
         notes = section((ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'), args.product, plan['version'])
-        plan.update(notes=notes, notes_plain=plain(notes), notes_bbcode=bbcode(notes))
+        plan.update(notes=notes, notes_plain=plain(notes), notes_bbcode=bbcode(notes),
+                    description=file_description(notes, plan['version']))
     directory.mkdir(parents=True, exist_ok=True)
     (directory / 'plan.json').write_text(json.dumps(plan, indent=2) + '\n', encoding='utf-8')
     result = {'status': plan['status']}
     if 'version' in plan:
         result.update({name: plan[name] for name in ('filename', 'version', 'file_id', 'mod_uid')})
-        result.update({'display_name': target['name'], 'description': plan['notes_bbcode']})
+        result.update({'display_name': target['name'], 'description': plan['description']})
     outputs(result)
     print(json.dumps(plan))
     if summary := os.environ.get('GITHUB_STEP_SUMMARY'):
