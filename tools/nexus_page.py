@@ -18,7 +18,7 @@ CHANGELOG_API = 'https://api.nexusmods.com/v1/games/{}/mods/{}/changelogs.json'
 DOMAINS = {2295: 'site', 4452: 'mmorpgtycoon2'}
 SUMMARY_LIMIT = 240
 # Nexus game ID and page ID of every page this tool may change.
-PAGES = {'cardvault': (4452, 26), 'framework': (4452, 25), 'milestones': (4452, 33), 'mounts': (4452, 37), 'multiplayer': (4452, 28), 'performance': (4452, 35), 'profiler': (4452, 27), 'questchains': (4452, 34), 'radiance': (4452, 36), 'vortex': (2295, 2465)}
+PAGES = {'cardvault': (4452, 26), 'framework': (4452, 25), 'milestones': (4452, 33), 'mounts': (4452, 37), 'multiplayer': (4452, 28), 'performance': (4452, 35), 'profiler': (4452, 27), 'questchains': (4452, 34), 'radiance': (4452, 36), 'vortex': (2295, 2465), 'waves': (4452, 38)}
 WRITTEN = {'summary', 'description', 'updated_at'}
 
 
