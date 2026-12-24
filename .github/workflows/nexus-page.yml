@@ -1,0 +1,49 @@
+name: Update a Nexus page
+on:
+  workflow_dispatch:
+    inputs:
+      page:
+        description: Page to update from the listing texts in its repository
+        type: choice
+        options: [cardvault, framework, multiplayer, profiler, vortex]
+        required: true
+      ref:
+        description: Tag or branch of that repository; use the tag of the published version
+        type: string
+        default: main
+      publish:
+        description: Write the page; off shows only the difference
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: nexus-page-${{ inputs.page }}
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LISTING: ${{ inputs.page == 'framework' && 'integrations/nexus/listings/framework' || 'listing' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: DooDesch-Mods/MMORPGTycoon2-${{ fromJSON('{"cardvault":"CardVault","framework":"ModFramework","multiplayer":"Multiplayer","profiler":"Profiler","vortex":"Vortex"}')[inputs.page] }}
+          ref: ${{ inputs.ref }}
+          path: source
+          sparse-checkout: |
+            listing
+            integrations/nexus/listings
+          persist-credentials: false
+      - name: Compare or update the page
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+          PAGE: ${{ inputs.page }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          options=()
+          if [[ "$PUBLISH" == true ]]; then options+=(--publish); fi
+          python3 tools/nexus_page.py "$PAGE" --directory "source/$LISTING" "${options[@]}"

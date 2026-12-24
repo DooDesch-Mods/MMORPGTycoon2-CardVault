@@ -1,0 +1,60 @@
+[size=6][b]MT2 Card Vault[/b][/size]
+Find your next character without leaving the game.
+
+🛟 [b]Need help or found a bug?[/b] Get support at [url=https://support.doodesch.de/cardvault]support.doodesch.de/cardvault[/url].
+
+[b]Needs game build 26719430 and MT2 Mod Framework 0.6.6 or newer.[/b] Card Vault 0.1.1 and older do not start on this build.
+
+[url=https://mods.doodesch.de][img]https://mods.doodesch.de/img/badge.png[/img][/url]
+
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-CardVault/main/assets/community.png[/img]
+
+[size=5][b]What you can do[/b][/size]
+[list]
+[*]Search community cards by name, or show only classes, monsters or bosses.
+[*]Look at a card up close, then import it with one click.
+[*]Cannot decide? [b]Surprise me[/b] spins through the list and picks a card for you.
+[*]Export your own characters and publish them on [url=https://mt2cv.doomods.com]Card Vault[/url].
+[*]Send a card from the website straight into your running game.
+[/list]
+
+[size=5][b]New in 0.2.0[/b][/size]
+Cards sweep in with a glowing frame: blue for classes, red for monsters, gold for bosses. A burst of sparks marks every import, and the game's own sounds go with it. You can switch off animations and sounds in the settings.
+
+[size=5][b]Requirements[/b][/size]
+[list]
+[*]MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64)
+[*][url=https://www.nexusmods.com/mmorpgtycoon2/mods/25]MT2 Mod Framework[/url] 0.6.6 or newer
+[*]An internet connection and a Discord account
+[*]A game window of at least 1280 x 768
+[/list]
+
+[size=5][b]Installation[/b][/size]
+[list=1]
+[*]Close the game. Install the [url=https://www.nexusmods.com/site/mods/2465]MMORPG Tycoon 2 Vortex Extension[/url] and the Framework Runtime.
+[*]Install Card Vault through Vortex, enable it and deploy.
+[*]Start the game through Steam. Open [b]Mods...[/b], select [b]MT2 Card Vault[/b] and choose [b]Open Card Vault[/b]. At the title screen, use the [b]Mods[/b] desktop icon.
+[*]Choose [b]Connect with Discord[/b], sign in on the website and compare the code.
+[/list]
+By hand: extract the folder [font=Courier New]doodesch.cardvault[/font] into [font=Courier New]mods[/font] in your Framework profile.
+
+[size=5][b]Use a card[/b][/size]
+Imported cards appear in the game's [b]Prefabs[/b] list. They never replace a character that is already in your world.
+
+[size=5][b]Share your own character[/b][/size]
+Open the character's card in the game. In Card Vault, choose [b]My exports[/b], [b]Export current character[/b], then [b]Publish this card[/b]. Published cards are public. You manage them on the website under [b]My cards[/b].
+
+[size=5][b]Good to know[/b][/size]
+[list]
+[*]Made for singleplayer.
+[*]After a game update, browsing and importing keep working. Exports can need a Card Vault update.
+[*]Your Discord sign-in stays in your browser. The connection lasts 14 days, and [b]Disconnect[/b] ends it at any time.
+[/list]
+
+[size=5][b]Uninstall[/b][/size]
+Choose [b]Disconnect[/b], close the game, remove the mod in Vortex and deploy. Your imported cards and exports stay.
+
+[size=5][b]Credits[/b][/size]
+By DooDesch, MIT License. Card designs belong to their creators. MMORPG Tycoon 2 is by VectorStorm. This is an independent community project. [url=https://github.com/DooDesch-Mods/MMORPGTycoon2-CardVault]Source and changelog[/url]
+
+[size=2][color=#888888]Thanks to everyone who endorses, reports bugs or shares ideas. Tips toward server costs: [url=https://ko-fi.com/doodesch]ko-fi.com/doodesch[/url][/color][/size]

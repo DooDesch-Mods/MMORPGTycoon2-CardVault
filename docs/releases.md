@@ -9,3 +9,5 @@ The Nexus workflow uploads that exact GitHub ZIP, adds the same version's change
 Required organization secrets: NEXUSMODS_API_KEY and DISCORD_RELEASE_WEBHOOK. Required repository variables: NEXUS_CARDVAULT_FILE_ID and NEXUS_CARDVAULT_MOD_ID. integrations/nexus/targets.json identifies the matching Nexus page and existing file group. A new Nexus listing and its first file must be created before setting these IDs. Until then, the release build publishes to GitHub and skips the Nexus job.
 
 Use the Publish Nexus files workflow to validate or finish delivery for an existing GitHub release. Leave publish and announce false for a read-only validation. Enable them only for an authorized release. Inspect retained destination receipts before retrying failed writes.
+
+The page text lives in listing/. After a release, run the Update a Nexus page workflow: first without publish to read the difference, then with publish. It also updates the pages of the sister mods from the listing texts in their repositories. Gallery images can only be changed on the website.

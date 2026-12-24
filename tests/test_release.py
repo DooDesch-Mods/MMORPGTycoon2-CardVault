@@ -9,6 +9,7 @@ import zipfile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from package import FILES
+from nexus_page import canonical, prepared
 from nexus_release import archive_version, checksum_for
 from release_delivery import changelog_status
 from release_notes import DESCRIPTION_LIMIT, file_description, section
@@ -60,6 +61,13 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(changelog_status({'0.2.0':rows},'0.2.0',expected),'confirmed')
         with self.assertRaisesRegex(ValueError,'different text'):
             changelog_status({'0.2.0':['Other']},'0.2.0',expected)
+
+    def test_listing_survives_the_nexus_round_trip(self):
+        summary,text=prepared(ROOT/'listing')
+        self.assertNotIn('[',summary)
+        stored='\n<br />'.join(text.replace("'",'&#39;').splitlines())
+        self.assertEqual(canonical(stored),canonical(text))
+        self.assertNotEqual(canonical(stored),canonical(text+'\nmore'))
 
     def test_checksum_must_be_unambiguous(self):
         line='a'*64+'  mod.zip\n'
