@@ -10,6 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from package import FILES
 from nexus_release import archive_version, checksum_for
+from release_delivery import changelog_status
 from release_notes import DESCRIPTION_LIMIT, file_description, section
 
 
@@ -52,6 +53,13 @@ class ReleaseTests(unittest.TestCase):
         self.assertLessEqual(len(file_description(notes,version)),DESCRIPTION_LIMIT)
         for bad in ('### Added\n\n- A card.','- A card.','x'*(DESCRIPTION_LIMIT+1)+'\n\n- A card.'):
             with self.assertRaises(ValueError):file_description(bad,version)
+
+    def test_changelog_readback_is_html_encoded(self):
+        rows=['Added','Under Mods... &gt; Settings.','It&#39;s &quot;new&quot;.']
+        expected='Added\n\n- Under Mods... > Settings.\n- It\'s "new".'
+        self.assertEqual(changelog_status({'0.2.0':rows},'0.2.0',expected),'confirmed')
+        with self.assertRaisesRegex(ValueError,'different text'):
+            changelog_status({'0.2.0':['Other']},'0.2.0',expected)
 
     def test_checksum_must_be_unambiguous(self):
         line='a'*64+'  mod.zip\n'
