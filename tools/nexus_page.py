@@ -1,4 +1,4 @@
-"""Apply a prepared summary and BBCode description to one of our Nexus pages and read the result back."""
+"""Apply a prepared summary, BBCode description and missing changelogs to one of our Nexus pages and read the result back."""
 from pathlib import Path
 import argparse
 import difflib
@@ -10,8 +10,12 @@ import sys
 import urllib.error
 import urllib.request
 
+from release_notes import plain, section
+
 API = 'https://api.nexusmods.com/v3/mods/'
 SUMMARY_API = 'https://api.nexusmods.com/v2/graphql'
+CHANGELOG_API = 'https://api.nexusmods.com/v1/games/{}/mods/{}/changelogs.json'
+DOMAINS = {2295: 'site', 4452: 'mmorpgtycoon2'}
 SUMMARY_LIMIT = 240
 # Nexus game ID and page ID of every page this tool may change.
 PAGES = {'cardvault': (4452, 26), 'framework': (4452, 25), 'milestones': (4452, 33), 'multiplayer': (4452, 28), 'profiler': (4452, 27), 'questchains': (4452, 34), 'vortex': (2295, 2465)}
@@ -66,6 +70,40 @@ def read_page(game, page, headers):
     return data, ' '.join(html.unescape(mod['summary'] or '').split())
 
 
+def missing_changelogs(name, text, versions, existing):
+    """Return the notes of every version that has a section in the changelog and no entry on Nexus."""
+    result = {}
+    for version in versions:
+        # Nexus only adds lines to an entry, so an existing one is never written again.
+        if (existing or {}).get(version):
+            print(f'info: changelog {version} is on Nexus')
+            continue
+        try:
+            result[version] = plain(section(text, name, version))
+        except ValueError as error:
+            print(f'warn: changelog {version} skipped: {error}')
+    return result
+
+
+def apply_changelogs(name, path, versions, publish):
+    key = os.environ.get('NEXUSMODS_API_KEY', '').strip()
+    if not key:
+        raise ValueError('NEXUSMODS_API_KEY is missing')
+    headers = {'apikey': key}
+    game, page = PAGES[name]
+    url = CHANGELOG_API.format(DOMAINS[game], page)
+    versions = versions or [read_page(game, page, headers)[0]['version']]
+    missing = missing_changelogs(name, path.read_text(encoding='utf-8'), versions, request(url, headers=headers))
+    for version, notes in missing.items():
+        if not publish:
+            print(f'info: changelog {version} is missing on Nexus')
+            continue
+        request(f'{API}{(game << 32) + page}/changelogs', 'POST', {'version': version, 'changelog': notes}, headers)
+        if not (request(url, headers=headers) or {}).get(version):
+            raise RuntimeError(f'Nexus accepted changelog {version} but does not show it; inspect the page before retrying')
+        print(f'info: changelog {version} added and read back')
+
+
 def apply(name, directory, publish):
     key = os.environ.get('NEXUSMODS_API_KEY', '').strip()
     if not key:
@@ -96,9 +134,13 @@ if __name__ == '__main__':
     parser.add_argument('page', choices=sorted(PAGES))
     parser.add_argument('--directory', type=Path, required=True)
     parser.add_argument('--publish', action='store_true', help='Write the page; without it only the difference is shown')
+    parser.add_argument('--changelog', type=Path, help='CHANGELOG.md with one section per version')
+    parser.add_argument('--versions', default='', help='Versions for the changelog, separated by spaces; default is the version of the page')
     args = parser.parse_args()
     try:
         apply(args.page, args.directory, args.publish)
+        if args.changelog:
+            apply_changelogs(args.page, args.changelog, args.versions.split(), args.publish)
     except (KeyError, ValueError, OSError, RuntimeError) as error:
         print('error: ' + str(error), file=sys.stderr)
         sys.exit(1)

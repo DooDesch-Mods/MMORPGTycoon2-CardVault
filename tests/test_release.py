@@ -9,7 +9,7 @@ import zipfile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from package import FILES
-from nexus_page import canonical, prepared
+from nexus_page import canonical, missing_changelogs, prepared
 from nexus_release import archive_version, checksum_for
 from release_delivery import changelog_status
 from release_notes import DESCRIPTION_LIMIT, file_description, section
@@ -68,6 +68,11 @@ class ReleaseTests(unittest.TestCase):
         stored='\n<br />'.join(text.replace("'",'&#39;').splitlines())
         self.assertEqual(canonical(stored),canonical(text))
         self.assertNotEqual(canonical(stored),canonical(text+'\nmore'))
+
+    def test_only_missing_changelogs_are_added(self):
+        text='# Changelog\n\n## 0.2.0\n\n- **New** thing.\n\n## 0.1.0\n\n- First.\n'
+        found=missing_changelogs('multiplayer',text,['0.2.0','0.1.0','0.0.9'],{'0.1.0':['- First.']})
+        self.assertEqual(found,{'0.2.0':'- New thing.'})
 
     def test_checksum_must_be_unambiguous(self):
         line='a'*64+'  mod.zip\n'
