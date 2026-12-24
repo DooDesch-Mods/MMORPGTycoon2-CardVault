@@ -5,7 +5,7 @@ on:
       page:
         description: Page to update from the listing texts in its repository
         type: choice
-        options: [cardvault, framework, multiplayer, profiler, vortex]
+        options: [cardvault, framework, milestones, multiplayer, profiler, vortex]
         required: true
       ref:
         description: Tag or branch of that repository; use the tag of the published version
@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: DooDesch-Mods/MMORPGTycoon2-${{ fromJSON('{"cardvault":"CardVault","framework":"ModFramework","multiplayer":"Multiplayer","profiler":"Profiler","vortex":"Vortex"}')[inputs.page] }}
+          repository: DooDesch-Mods/MMORPGTycoon2-${{ fromJSON('{"cardvault":"CardVault","framework":"ModFramework","milestones":"Milestones","multiplayer":"Multiplayer","profiler":"Profiler","vortex":"Vortex"}')[inputs.page] }}
           ref: ${{ inputs.ref }}
           path: source
           sparse-checkout: |
