@@ -3,23 +3,19 @@ Find your next character without leaving the game.
 
 🛟 [b]Need help or found a bug?[/b] Get support at [url=https://support.doodesch.de/cardvault]support.doodesch.de/cardvault[/url].
 
-[b]Needs game build 26719430 and MT2 Mod Framework 0.6.6 or newer.[/b] Card Vault 0.1.1 and older do not start on this build.
-
 [url=https://mods.doodesch.de][img]https://mods.doodesch.de/img/badge.png[/img][/url]
 
-[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-CardVault/main/assets/community.png[/img]
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-CardVault/main/listing/banner.jpg[/img]
 
-[size=5][b]What you can do[/b][/size]
+[size=5][b]What it does[/b][/size]
 [list]
 [*]Search community cards by name, or show only classes, monsters or bosses.
 [*]Look at a card up close, then import it with one click.
 [*]Cannot decide? [b]Surprise me[/b] spins through the list and picks a card for you.
 [*]Export your own characters and publish them on [url=https://mt2cv.doomods.com]Card Vault[/url].
 [*]Send a card from the website straight into your running game.
+[*]Cards sweep in with a glowing frame, and sparks and sounds mark every import. You can switch off animations and sounds in the settings.
 [/list]
-
-[size=5][b]New in 0.2.0[/b][/size]
-Cards sweep in with a glowing frame: blue for classes, red for monsters, gold for bosses. A burst of sparks marks every import, and the game's own sounds go with it. You can switch off animations and sounds in the settings.
 
 [size=5][b]Requirements[/b][/size]
 [list]
@@ -38,13 +34,12 @@ Cards sweep in with a glowing frame: blue for classes, red for monsters, gold fo
 [/list]
 By hand: extract the folder [font=Courier New]doodesch.cardvault[/font] into [font=Courier New]mods[/font] in your Framework profile.
 
-[size=5][b]Use a card[/b][/size]
-Imported cards appear in the game's [b]Prefabs[/b] list. They never replace a character that is already in your world.
+[size=5][b]How to use[/b][/size]
+[b]Use a card:[/b] imported cards appear in the game's [b]Prefabs[/b] list. They never replace a character that is already in your world.
 
-[size=5][b]Share your own character[/b][/size]
-Open the character's card in the game. In Card Vault, choose [b]My exports[/b], [b]Export current character[/b], then [b]Publish this card[/b]. Published cards are public. You manage them on the website under [b]My cards[/b].
+[b]Share your own character:[/b] open the character's card in the game. In Card Vault, choose [b]My exports[/b], [b]Export current character[/b], then [b]Publish this card[/b]. Published cards are public. You manage them on the website under [b]My cards[/b].
 
-[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-CardVault/main/assets/exports.png[/img]
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-CardVault/main/listing/share.jpg[/img]
 
 [size=5][b]Good to know[/b][/size]
 [list]

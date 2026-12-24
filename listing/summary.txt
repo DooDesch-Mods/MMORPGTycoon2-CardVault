@@ -1,1 +1,1 @@
-Browse community character cards inside MMORPG Tycoon 2, import them with one click and share your own. Needs MT2 Mod Framework 0.6.6.
+Browse community character cards in the game, import them with one click and share your own. Needs MT2 Mod Framework 0.6.6.
