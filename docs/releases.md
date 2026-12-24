@@ -1,6 +1,6 @@
 # Release automation
 
-The release version is shared by CMakeLists.txt, mod.json and the native plugin query. Add one matching CHANGELOG.md section before tagging vX.Y.Z on main.
+The release version is shared by CMakeLists.txt, mod.json and the native plugin query. Add one matching CHANGELOG.md section before tagging vX.Y.Z on main. The section opens with a paragraph of at most 255 characters, which becomes the Nexus file description.
 
 The Windows build runs CTest, validates the mod against the pinned framework runtime, packages only the DLL, manifest, player guide, changelog and license notices, and retains its SHA-256. A tag publishes the verified ZIP and checksum file on GitHub.
 

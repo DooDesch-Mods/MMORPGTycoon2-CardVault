@@ -5,7 +5,7 @@ import hashlib
 import json
 import re
 import subprocess
-from release_notes import section
+from release_notes import file_description, section
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,7 +22,9 @@ def preflight(tag):
         raise ValueError('Release tag differs from mod manifest')
     subprocess.run(['git', '-C', str(ROOT), 'fetch', '--no-tags', 'origin', 'main'], check=True)
     subprocess.run(['git', '-C', str(ROOT), 'merge-base', '--is-ancestor', 'HEAD', 'origin/main'], check=True)
-    return section((ROOT/'CHANGELOG.md').read_text(encoding='utf-8'), 'cardvault', version)
+    notes = section((ROOT/'CHANGELOG.md').read_text(encoding='utf-8'), 'cardvault', version)
+    file_description(notes, version)
+    return notes
 
 
 def publish(tag):
@@ -32,7 +34,7 @@ def publish(tag):
     if hashlib.sha256(archive.read_bytes()).hexdigest() != receipt['sha256']:
         raise ValueError('Release archive changed after validation')
     notes_path = ROOT/'dist/release-notes.md'
-    notes_path.write_text(notes+'\n\nRequires [MT2 Mod Framework 0.1.4 or newer](https://www.nexusmods.com/mmorpgtycoon2/mods/25). Install the ZIP through Vortex or follow the included guide.\n', encoding='utf-8')
+    notes_path.write_text(notes+'\n\nRequires [MT2 Mod Framework 0.6.6 or newer](https://www.nexusmods.com/mmorpgtycoon2/mods/25). Install the ZIP through Vortex or follow the included guide.\n', encoding='utf-8')
     # Refuse a second creation. A failed/unknown create is reconciled by inspecting this tag's release.
     subprocess.run(['gh', 'release', 'create', tag, str(archive), str(ROOT/'dist/SHA256SUMS.txt'),
                     '--verify-tag', '--title', 'MT2 Card Vault '+receipt['version'], '--notes-file', str(notes_path),

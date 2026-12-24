@@ -1,6 +1,9 @@
 """Render one product/version changelog section for release destinations."""
 import re
 
+# Characters allowed by the Nexus v3 schema for CreateModFileVersionRequest.description.
+DESCRIPTION_LIMIT = 255
+
 
 def section(text, product, version):
     prefix = 'Vortex extension ' if product == 'vortex' else ''
@@ -22,6 +25,17 @@ def plain(markdown):
     text = re.sub(r'\*\*(.+?)\*\*', r'\1', text)
     text = re.sub(r'`([^`]+)`', r'\1', text)
     return re.sub(r'^#{1,6}\s+', '', text, flags=re.M).strip()
+
+
+def file_description(notes, version):
+    """Return the lead paragraph of a changelog section as the plain-text Nexus file description."""
+    lead = notes.split('\n\n', 1)[0].strip()
+    if not lead or re.match(r'^(#|[-*]\s)', lead):
+        raise ValueError(f'CHANGELOG {version} must open with a short paragraph; it becomes the Nexus file description')
+    text = ' '.join(plain(lead).split())
+    if len(text) > DESCRIPTION_LIMIT:
+        raise ValueError(f'CHANGELOG {version} lead paragraph has {len(text)} characters; Nexus allows {DESCRIPTION_LIMIT}')
+    return text
 
 
 def bbcode(markdown):
