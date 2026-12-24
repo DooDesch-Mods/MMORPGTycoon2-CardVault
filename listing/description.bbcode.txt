@@ -44,6 +44,8 @@ Imported cards appear in the game's [b]Prefabs[/b] list. They never replace a ch
 [size=5][b]Share your own character[/b][/size]
 Open the character's card in the game. In Card Vault, choose [b]My exports[/b], [b]Export current character[/b], then [b]Publish this card[/b]. Published cards are public. You manage them on the website under [b]My cards[/b].
 
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-CardVault/main/assets/exports.png[/img]
+
 [size=5][b]Good to know[/b][/size]
 [list]
 [*]Made for singleplayer.
@@ -55,6 +57,6 @@ Open the character's card in the game. In Card Vault, choose [b]My exports[/b], 
 Choose [b]Disconnect[/b], close the game, remove the mod in Vortex and deploy. Your imported cards and exports stay.
 
 [size=5][b]Credits[/b][/size]
-By DooDesch, MIT License. Card designs belong to their creators. MMORPG Tycoon 2 is by VectorStorm. This is an independent community project. [url=https://github.com/DooDesch-Mods/MMORPGTycoon2-CardVault]Source and changelog[/url]
+By DooDesch, MIT License. Card designs belong to their creators. Druid Female is by sable17. MMORPG Tycoon 2 is by VectorStorm. This is an independent community project. [url=https://github.com/DooDesch-Mods/MMORPGTycoon2-CardVault]Source and changelog[/url]
 
 [size=2][color=#888888]Thanks to everyone who endorses, reports bugs or shares ideas. Tips toward server costs: [url=https://ko-fi.com/doodesch]ko-fi.com/doodesch[/url][/color][/size]
