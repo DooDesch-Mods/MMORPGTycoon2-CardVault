@@ -59,4 +59,4 @@ Choose [b]Disconnect[/b], close the game, remove the mod in Vortex and deploy. Y
 [size=5][b]Credits[/b][/size]
 By DooDesch, MIT License. Card designs belong to their creators. Druid Female is by sable17. MMORPG Tycoon 2 is by VectorStorm. This is an independent community project. [url=https://github.com/DooDesch-Mods/MMORPGTycoon2-CardVault]Source and changelog[/url]
 
-[size=2][color=#888888]Thank you to everyone who has endorsed MT2 Card Vault. I build these on my own in my free time, and it really makes my day. Tips toward server costs: [url=https://ko-fi.com/doodesch]ko-fi.com/doodesch[/url][/color][/size]
+[size=2][color=#888888]Thanks to everyone who endorses, reports bugs or shares ideas. Tips toward server costs: [url=https://ko-fi.com/doodesch]ko-fi.com/doodesch[/url][/color][/size]
