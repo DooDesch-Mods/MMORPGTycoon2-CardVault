@@ -14,7 +14,7 @@ API = 'https://api.nexusmods.com/v3/mods/'
 SUMMARY_API = 'https://api.nexusmods.com/v2/graphql'
 SUMMARY_LIMIT = 240
 # Nexus game ID and page ID of every page this tool may change.
-PAGES = {'cardvault': (4452, 26), 'framework': (4452, 25), 'multiplayer': (4452, 28), 'profiler': (4452, 27), 'vortex': (2295, 2465)}
+PAGES = {'cardvault': (4452, 26), 'framework': (4452, 25), 'milestones': (4452, 33), 'multiplayer': (4452, 28), 'profiler': (4452, 27), 'vortex': (2295, 2465)}
 WRITTEN = {'summary', 'description', 'updated_at'}
 
 
