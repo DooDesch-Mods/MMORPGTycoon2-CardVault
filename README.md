@@ -1,6 +1,6 @@
 # MT2 Card Vault
 
-> 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/cardvault](https://support.doodesch.de/cardvault).
+> 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/mmorpgtycoon2-cardvault](https://support.doodesch.de/mmorpgtycoon2-cardvault).
 
 Find your next character without leaving the game. Browse community cards, add them to your character library and share your own creations on [Card Vault](https://mt2cv.doomods.com).
 
