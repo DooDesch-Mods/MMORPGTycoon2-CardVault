@@ -2,6 +2,7 @@
   "id": "doodesch.cardvault",
   "name": "MT2 Card Vault",
   "description": "Browse community character cards, import them into your library and share your own exports.",
+  "icon": "icon-group",
   "version": "0.2.0",
   "api_version": "1.0.0",
   "type": "native",
