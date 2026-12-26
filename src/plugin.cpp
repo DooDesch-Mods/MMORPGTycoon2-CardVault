@@ -514,7 +514,7 @@ void MT2FW_CALL render(void*,const char*,size_t){
 }
 }
 }
-extern "C" MT2FW_EXPORT int MT2FW_CALL MT2FW_PluginQuery(MT2FW_PluginInfo* info){if(!info||info->size<sizeof(*info)||info->abi_version!=MT2FW_ABI_VERSION)return 0;info->id="doodesch.cardvault";info->version="0.2.0";return 1;}
+extern "C" MT2FW_EXPORT int MT2FW_CALL MT2FW_PluginQuery(MT2FW_PluginInfo* info){if(!info||info->size<sizeof(*info)||info->abi_version!=MT2FW_ABI_VERSION)return 0;info->id="doodesch.cardvault";info->version="0.2.1";return 1;}
 extern "C" MT2FW_EXPORT int MT2FW_CALL MT2FW_PluginLoad(const MT2FW_Host* api){
   using namespace vault;
   if(!api||api->size<sizeof(*api)||api->abi_version!=MT2FW_ABI_VERSION)return 0;

@@ -3,7 +3,7 @@
   "name": "MT2 Card Vault",
   "description": "Browse community character cards, import them into your library and share your own exports.",
   "icon": "icon-group",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "api_version": "1.0.0",
   "type": "native",
   "entry": "MT2CardVault.dll",
