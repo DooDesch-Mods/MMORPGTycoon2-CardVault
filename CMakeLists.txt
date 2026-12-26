@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(MT2CardVault VERSION 0.2.0 LANGUAGES CXX)
+project(MT2CardVault VERSION 0.2.1 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CARDVAULT_ORIGIN "https://mt2cv.doomods.com" CACHE STRING "Exact Card Vault service origin")
 add_library(MT2CardVault SHARED src/plugin.cpp src/platform.cpp adapters/mt2/cards.cpp)

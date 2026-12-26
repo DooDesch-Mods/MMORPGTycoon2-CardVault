@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+Card Vault has its own icon in the new Mods window. Needs MT2 Mod Framework 0.6.6 or newer.
+
+### Changed
+
+- The Mods window of MT2 Mod Framework 0.10.0 and newer shows a game icon for Card Vault.
+
 ## 0.2.0
 
 Card Vault works with the current game build 26719430 again and now has animations, sounds and a Surprise me button. Needs MT2 Mod Framework 0.6.6 or newer.
